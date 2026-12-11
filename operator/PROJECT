@@ -1,0 +1,9 @@
+# Kubebuilder project descriptor (go/v4 layout).
+# APIs are scaffolded in Phase 2 with:
+#   kubebuilder create api --group crucible --version v1alpha1 --kind ReliabilityTrial
+domain: or-system.io
+layout:
+  - go.kubebuilder.io/v4
+projectName: or-crucible-operator
+repo: github.com/maykonlincolnusa/OR-CRUCIBLE-/operator
+version: "3"

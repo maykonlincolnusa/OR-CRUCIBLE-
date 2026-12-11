@@ -1,0 +1,18 @@
+# Requires Kyverno installed (Phase 1). Policies start in Audit mode.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kyverno-policies
+  namespace: argocd
+spec:
+  project: or-crucible
+  source:
+    repoURL: https://github.com/maykonlincolnusa/OR-CRUCIBLE-.git
+    targetRevision: main
+    path: deploy/kyverno/policies
+  destination:
+    server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

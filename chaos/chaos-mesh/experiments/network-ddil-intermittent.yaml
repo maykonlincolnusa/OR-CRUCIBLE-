@@ -1,0 +1,19 @@
+# DDIL "intermittent": high latency + jitter + packet loss on agent-worker egress/ingress.
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: ddil-intermittent
+spec:
+  action: netem
+  mode: all
+  selector:
+    labelSelectors:
+      app: agent-worker
+  delay:
+    latency: 400ms
+    jitter: 200ms
+    correlation: "50"
+  loss:
+    loss: "15"
+    correlation: "25"
+  duration: 5m

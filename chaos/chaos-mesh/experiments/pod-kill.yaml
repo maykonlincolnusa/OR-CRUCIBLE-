@@ -1,0 +1,16 @@
+# Kill one agent-worker pod every 2 minutes to validate self-healing and SLO recovery.
+apiVersion: chaos-mesh.org/v1alpha1
+kind: Schedule
+metadata:
+  name: agent-worker-pod-kill
+spec:
+  schedule: "*/2 * * * *"
+  historyLimit: 5
+  concurrencyPolicy: Forbid
+  type: PodChaos
+  podChaos:
+    action: pod-kill
+    mode: one
+    selector:
+      labelSelectors:
+        app: agent-worker

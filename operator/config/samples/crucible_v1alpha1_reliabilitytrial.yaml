@@ -1,0 +1,14 @@
+apiVersion: crucible.or-system.io/v1alpha1
+kind: ReliabilityTrial
+metadata:
+  name: agent-worker-intermittent
+  namespace: crucible-workloads
+spec:
+  target:
+    kind: Deployment
+    name: agent-worker
+  ddilProfile: intermittent
+  duration: 10m
+  slo:
+    successRatePercent: 95
+    p99LatencyMs: 1500

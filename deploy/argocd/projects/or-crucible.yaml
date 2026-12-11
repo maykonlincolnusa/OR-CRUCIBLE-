@@ -1,0 +1,22 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: or-crucible
+  namespace: argocd
+spec:
+  description: OR-CRUCIBLE reliability platform
+  sourceRepos:
+    - https://github.com/maykonlincolnusa/OR-CRUCIBLE-.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: crucible-workloads
+    - server: https://kubernetes.default.svc
+      namespace: argocd
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+    - group: kyverno.io
+      kind: ClusterPolicy
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"

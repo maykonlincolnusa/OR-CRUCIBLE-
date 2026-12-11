@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: agent-worker
+  namespace: argocd
+spec:
+  project: or-crucible
+  source:
+    repoURL: https://github.com/maykonlincolnusa/OR-CRUCIBLE-.git
+    targetRevision: main
+    path: deploy/environments/oci
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: crucible-workloads
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true

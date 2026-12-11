@@ -1,0 +1,18 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: agent-worker-slo
+  namespace: observability
+spec:
+  groups:
+    - name: agent-worker.slo
+      rules:
+        - record: agent:task_latency_seconds:p99_5m
+          expr: histogram_quantile(0.99, sum by (le) (rate(agent_task_duration_seconds_bucket[5m])))
+        - alert: AgentWorkerHighP99Latency
+          expr: agent:task_latency_seconds:p99_5m > 1.5
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: agent-worker p99 latency above 1.5s for 5m

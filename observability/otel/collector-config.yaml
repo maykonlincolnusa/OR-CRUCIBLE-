@@ -1,0 +1,48 @@
+# OpenTelemetry Collector config (otel/opentelemetry-collector-contrib).
+# Receives OTLP from workloads, exports traces/metrics; batching + retry tolerate DDIL links.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 20
+  batch:
+    send_batch_size: 512
+    timeout: 5s
+  resource:
+    attributes:
+      - key: deployment.environment
+        value: crucible
+        action: upsert
+
+exporters:
+  prometheusremotewrite:
+    endpoint: http://kps-kube-prometheus-stack-prometheus.observability.svc:9090/api/v1/write
+    retry_on_failure:
+      enabled: true
+      max_elapsed_time: 10m
+  debug:
+    verbosity: basic
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+service:
+  extensions: [health_check]
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, batch]
+      exporters: [prometheusremotewrite]
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, batch]
+      exporters: [debug]

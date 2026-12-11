@@ -1,0 +1,99 @@
+# ---------- Terraform ----------
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+# Keep .terraform.lock.hcl committed for reproducible provider versions.
+
+# ---------- Ansible ----------
+*.retry
+infra/oci/ansible/inventory/hosts.ini
+.ansible/
+
+# ---------- Go ----------
+/operator/bin/
+/operator/cover.out
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+go.work
+go.work.sum
+vendor/
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.python-version
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# ---------- Kubernetes / secrets ----------
+kubeconfig
+*.kubeconfig
+kubeconfig*.yaml
+*-secret.yaml
+*.secret.yaml
+secrets/
+*.pem
+*.key
+*.crt
+*.p12
+*.jks
+id_rsa*
+id_ed25519*
+.env
+.env.*
+!.env.example
+*.age
+.sops.yaml.local
+
+# ---------- OCI ----------
+.oci/
+oci_api_key*
+
+# ---------- OS ----------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+*~
+.directory
+.Trash-*
+.nfs*
+
+# ---------- IDE ----------
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+*.iml
+.history/
+.cursor/

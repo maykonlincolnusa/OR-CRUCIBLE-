@@ -1,0 +1,11 @@
+k3s_version: v1.31.4+k3s1
+k3s_server_ip: "{{ hostvars[groups['k3s_server'][0]]['private_ip'] }}"
+k3s_server_public_ip: "{{ hostvars[groups['k3s_server'][0]]['ansible_host'] }}"
+# Traefik and ServiceLB disabled: ingress is managed via GitOps.
+# The embedded kube-router network-policy controller stays enabled so NetworkPolicies are enforced.
+k3s_server_extra_args: >-
+  --disable=traefik
+  --disable=servicelb
+  --write-kubeconfig-mode=0600
+  --secrets-encryption
+  --protect-kernel-defaults

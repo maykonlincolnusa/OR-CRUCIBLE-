@@ -1,0 +1,25 @@
+{
+  "title": "OR-CRUCIBLE / agent-worker",
+  "uid": "crucible-agent-worker",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": { "from": "now-30m", "to": "now" },
+  "refresh": "10s",
+  "tags": ["or-crucible"],
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Task throughput (rps)",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "targets": [{ "expr": "sum by (status) (rate(agent_tasks_total[1m]))", "refId": "A" }]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Task latency p99 (s)",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "targets": [{ "expr": "agent:task_latency_seconds:p99_5m", "refId": "A" }]
+    }
+  ]
+}

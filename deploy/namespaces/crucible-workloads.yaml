@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: crucible-workloads
+  annotations:
+    # Opt-in target for Chaos Mesh (controllerManager.enableFilterNamespace=true).
+    chaos-mesh.org/inject: enabled
+  labels:
+    app.kubernetes.io/part-of: or-crucible
+    # Pod Security Admission: enforce the restricted profile cluster-side.
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/audit: restricted

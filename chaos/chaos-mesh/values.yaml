@@ -1,0 +1,17 @@
+# Helm values for chaos-mesh/chaos-mesh.
+# Install:
+#   helm repo add chaos-mesh https://charts.chaos-mesh.org
+#   helm upgrade --install chaos-mesh chaos-mesh/chaos-mesh -n chaos-mesh --create-namespace \
+#     -f chaos/chaos-mesh/values.yaml
+chaosDaemon:
+  # K3s uses its own containerd socket. For Kind, override with:
+  #   --set chaosDaemon.socketPath=/run/containerd/containerd.sock
+  runtime: containerd
+  socketPath: /run/k3s/containerd/containerd.sock
+controllerManager:
+  replicaCount: 1
+  # Restrict blast radius to explicitly annotated namespaces.
+  enableFilterNamespace: true
+dashboard:
+  create: true
+  securityMode: true

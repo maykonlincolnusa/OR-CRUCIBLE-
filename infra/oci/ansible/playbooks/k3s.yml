@@ -1,0 +1,74 @@
+- name: Prepare all nodes
+  hosts: k3s_cluster
+  become: true
+  tasks:
+    - name: Kernel params required by --protect-kernel-defaults
+      ansible.posix.sysctl:
+        name: "{{ item.key }}"
+        value: "{{ item.value }}"
+        sysctl_file: /etc/sysctl.d/90-k3s.conf
+        reload: true
+      loop: "{{ k3s_sysctls | dict2items }}"
+      vars:
+        k3s_sysctls:
+          vm.panic_on_oom: "0"
+          vm.overcommit_memory: "1"
+          kernel.panic: "10"
+          kernel.panic_on_oops: "1"
+          net.ipv4.ip_forward: "1"
+
+    # Oracle Ubuntu images ship restrictive iptables rules that drop intra-VCN traffic.
+    - name: Flush OCI default iptables REJECT rules
+      ansible.builtin.shell: |
+        set -e
+        iptables -F
+        netfilter-persistent save || true
+      changed_when: true
+
+- name: Install K3s server
+  hosts: k3s_server
+  become: true
+  tasks:
+    - name: Install K3s server
+      ansible.builtin.shell: |
+        set -o pipefail
+        curl -sfL https://get.k3s.io | \
+          INSTALL_K3S_VERSION="{{ k3s_version }}" \
+          INSTALL_K3S_EXEC="server --node-ip={{ private_ip }} --tls-san={{ k3s_server_public_ip }} {{ k3s_server_extra_args }}" \
+          sh -
+      args:
+        executable: /bin/bash
+        creates: /usr/local/bin/k3s
+
+    - name: Read node token
+      ansible.builtin.slurp:
+        src: /var/lib/rancher/k3s/server/node-token
+      register: k3s_token_raw
+
+    - name: Expose token to agents
+      ansible.builtin.set_fact:
+        k3s_token: "{{ k3s_token_raw.content | b64decode | trim }}"
+
+    - name: Fetch kubeconfig to controller
+      ansible.builtin.fetch:
+        src: /etc/rancher/k3s/k3s.yaml
+        dest: "{{ playbook_dir }}/../kubeconfig"
+        flat: true
+
+- name: Install K3s agents
+  hosts: k3s_agent
+  become: true
+  tasks:
+    - name: Install K3s agent
+      ansible.builtin.shell: |
+        set -o pipefail
+        curl -sfL https://get.k3s.io | \
+          INSTALL_K3S_VERSION="{{ k3s_version }}" \
+          K3S_URL="https://{{ k3s_server_ip }}:6443" \
+          K3S_TOKEN="{{ hostvars[groups['k3s_server'][0]]['k3s_token'] }}" \
+          INSTALL_K3S_EXEC="agent --node-ip={{ private_ip }} --protect-kernel-defaults" \
+          sh -
+      args:
+        executable: /bin/bash
+        creates: /usr/local/bin/k3s
+      no_log: true

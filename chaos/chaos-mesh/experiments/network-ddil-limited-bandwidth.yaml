@@ -1,0 +1,16 @@
+# DDIL "limited": tactical-link bandwidth (~256 kbps).
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: ddil-limited-bandwidth
+spec:
+  action: bandwidth
+  mode: all
+  selector:
+    labelSelectors:
+      app: agent-worker
+  bandwidth:
+    rate: 256kbps
+    limit: 20971520
+    buffer: 10000
+  duration: 5m

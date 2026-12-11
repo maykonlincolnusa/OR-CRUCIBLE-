@@ -1,0 +1,24 @@
+# App-of-apps root. Bootstrap once: kubectl apply -f deploy/argocd/root-app.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: or-crucible-root
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/maykonlincolnusa/OR-CRUCIBLE-.git
+    targetRevision: main
+    path: deploy/argocd
+    directory:
+      recurse: true
+      exclude: root-app.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
